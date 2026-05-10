@@ -1,0 +1,56 @@
+{
+  "name": "@zakkster/lite-hotkey",
+  "version": "1.0.0",
+  "description": "Zero-GC keyboard router with bitmasked modifier matching. Layout-independent — uses KeyboardEvent.code.",
+  "type": "module",
+  "main": "HotKey.js",
+  "module": "HotKey.js",
+  "types": "HotKey.d.ts",
+  "exports": {
+    ".": {
+      "types": "HotKey.d.ts",
+      "import": "HotKey.js",
+      "default": "HotKey.js"
+    }
+  },
+  "files": [
+    "HotKey.js",
+    "HotKey.d.ts",
+    "README.md",
+    "llms.txt",
+    "LICENSE.txt"
+  ],
+  "scripts": {
+    "test": "vitest run"
+  },
+  "keywords": [
+    "hotkey",
+    "shortcut",
+    "keyboard",
+    "key-binding",
+    "keymap",
+    "router",
+    "zero-gc",
+    "lite",
+    "no-allocation",
+    "performance"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "devDependencies": {
+    "vitest": "^4.0.18"
+  },
+  "license": "MIT",
+  "author": "Zahary Shinikchiev <shinikchiev@yahoo.com>",
+  "homepage": "https://github.com/PeshoVurtoleta/lite-hotkey#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PeshoVurtoleta/lite-hotkey.git"
+  },
+  "bugs": {
+    "url": "https://github.com/PeshoVurtoleta/lite-hotkey/issues",
+    "email": "shinikchiev@yahoo.com"
+  },
+  "sideEffects": false
+}

@@ -1,0 +1,52 @@
+# @zakkster/lite-hotkey
+
+> Zero-GC keyboard router with bitmasked modifier matching. Layout-independent — uses `KeyboardEvent.code`, not `KeyboardEvent.key`.
+
+## Summary
+
+`@zakkster/lite-hotkey` dispatches keyboard combos through two `Map.get` calls and a couple of bitwise ops per keystroke. No allocation, no string compares, no per-event object churn. Combos are hashed once at `bind()` time into a 32-bit integer combining a per-physical-key id (interned, 1..255) and a 4-bit modifier mask.
+
+## Core API
+
+```ts
+const router = new HotkeyRouter();
+
+router.bind('Ctrl+KeyZ',       (e) => undo());
+router.bind('Shift+Ctrl+KeyZ', (e) => redo());
+router.bind('Slash',           (e) => false); // false skips preventDefault
+router.unbind('Ctrl+KeyZ');
+router.clear();      // drop all bindings
+router.destroy();    // alias for clear
+
+window.addEventListener('keydown', router.handleEvent.bind(router));
+```
+
+`handleEvent` is the only hot-path method. Allocation-free.
+
+## Concepts
+
+- **Combos use `e.code`, not `e.key`.** Bind `'Ctrl+KeyZ'` not `'Ctrl+Z'`. `'Shift+Digit1'` not `'Shift+1'`. `'Alt+ArrowLeft'` not `'Alt+Left'`. `e.code` is layout-independent — your shortcut works for QWERTY, AZERTY, Dvorak, and Cyrillic users alike. `e.key` is what character would be typed, which differs per layout and per modifier state.
+- **Hash layout.** `(codeId << 4) | mods`. Modifier mask: `shift=1`, `ctrl=2`, `alt=4`, `meta=8`. Combo order doesn't matter.
+- **Modifier aliases.** `Control` ≡ `Ctrl`, `Cmd` ≡ `Meta`. Case-insensitive.
+- **Strict modifier matching.** `Ctrl+KeyZ` does NOT fire when the user holds `Ctrl+Shift+KeyZ`. Bind both if you want both.
+- **`preventDefault` semantics.** Default is "prevent". Return strict `false` from the callback to skip it; anything else (including `undefined`, `0`, `null`) calls it.
+- **Two `Map.get`s in dispatch.** First translates `e.code` → `codeId` (early-out if not bound by anyone). Second looks up the callback by hash.
+
+## Constraints
+
+- `e.code` based, not `e.key`. Bind `'KeyA'` not `'A'`. (See gotcha at top of README.)
+- The literal `+` key cannot be expressed (parser splits on `+`). Bind `'Equal'` for the physical `+/=` key on a US layout.
+- Single-key combos only. No chords (`Ctrl+K Ctrl+S` style).
+- Up to 255 distinct `e.code` values across the lifetime of the process (shared module-scoped dictionary). Practically unreachable.
+- `bind('Ctrl+Shift')` (modifiers only, no code) throws `TypeError`.
+- Methods are NOT safe to call after `destroy()` produces meaningful matches (it just clears bindings).
+
+## Performance
+
+- Per-keystroke allocations: **0**.
+- Per-keystroke ops: 4 boolean→int additions, 2 `Map.get` calls, 1 shift+OR, optional callback + optional `preventDefault`.
+- Bind/unbind: parses the combo string and does one `Map.set`/`Map.delete`. Cold path; do at app startup.
+
+## License
+
+MIT © Zahary Shinikchiev
